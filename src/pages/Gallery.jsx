@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState, Fragment } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, Fragment } from 'react'
 import { Link } from 'react-router-dom'
 import { useSpring, animated } from '@react-spring/web'
 import { gallery, gallerySectors } from '../data/site.js'
 import { photo, blurStyle } from '../img.js'
 import Reveal from '../components/Reveal.jsx'
+import useTabInk from '../hooks/useTabInk.js'
 
 // A project can carry a single `image` (the grid thumbnail) plus any number of
 // extra `images`. This returns the full, de-duplicated photo list for a project,
@@ -115,6 +116,7 @@ function ProjectCard({ item, onOpen, eager = false }) {
       type="button"
       style={style}
       className="project"
+      data-flip={item.title}
       onMouseEnter={() => {
         setHovered(true)
         setPrimed(true)
@@ -294,7 +296,37 @@ export default function Gallery({ defaultSector = 'luxury' }) {
     [filter, sectorItems],
   )
 
+  // Animated sorting: when the filter changes, cards that stay glide from where they
+  // were to their new place (FLIP), and cards that are new fade up into the gaps.
+  const gridRef = useRef(null)
+  const flipFrom = useRef(null)
+  const [filtersRef, ink] = useTabInk(filter)
+  useLayoutEffect(() => {
+    const prev = flipFrom.current
+    flipFrom.current = null
+    const grid = gridRef.current
+    if (!prev || !grid || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const ease = 'cubic-bezier(0.2, 0.7, 0.2, 1)'
+    grid.querySelectorAll('[data-flip]').forEach((el, i) => {
+      const was = prev.get(el.dataset.flip)
+      const now = el.getBoundingClientRect()
+      if (was) {
+        const dx = was.left - now.left
+        const dy = was.top - now.top
+        if (dx || dy) el.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }], { duration: 550, easing: ease })
+      } else {
+        el.animate([{ opacity: 0, translate: '0 18px' }, { opacity: 1, translate: '0 0' }], {
+          duration: 450, delay: Math.min(i, 6) * 50, easing: ease, fill: 'backwards',
+        })
+      }
+    })
+  }, [filter])
+
   function changeFilter(cat) {
+    if (cat === filter) return
+    const rects = new Map()
+    gridRef.current?.querySelectorAll('[data-flip]').forEach((el) => rects.set(el.dataset.flip, el.getBoundingClientRect()))
+    flipFrom.current = rects
     setActiveIndex(null) // close any open lightbox before the list changes
     setPhotoIndex(0)
     setFilter(cat)
@@ -374,7 +406,19 @@ export default function Gallery({ defaultSector = 'luxury' }) {
 
       <section className="section">
         <div className="wrap">
-          <div className="filters" role="tablist" aria-label="Filter projects">
+          <div
+            className={'filters' + (ink ? ' has-ink' : '')}
+            role="tablist"
+            aria-label="Filter projects"
+            ref={filtersRef}
+          >
+            {ink && (
+              <span
+                className="filters__ink"
+                aria-hidden="true"
+                style={{ width: ink.w, transform: `translate(${ink.x}px, ${ink.y + ink.h - 1}px)` }}
+              />
+            )}
             {sector.categories
               .filter((cat) => cat === 'All' || sectorItems.some((g) => g.category === cat))
               .map((cat, i) => (
@@ -397,8 +441,8 @@ export default function Gallery({ defaultSector = 'luxury' }) {
             ))}
           </div>
 
-          <Reveal key={filter}>
-            <div className="grid">
+          <Reveal>
+            <div className="grid" ref={gridRef}>
               {items.map((item, i) => (
                 <ProjectCard
                   key={item.title}

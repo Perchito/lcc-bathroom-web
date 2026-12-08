@@ -70,6 +70,7 @@ export default function QuoteForm() {
   const head = useRef(null)
   const box = useRef(null)
   const [step, setStep] = useState(0)
+  const [dir, setDir] = useState(0) // 1 forward, -1 back: which way the next question slides in
   const [a, setA] = useState({
     enquiry_type: '', scope: null, timeframe: '', budget: null, postcode: '', owns_property: '',
     name: '', telephone: '', email: '', preferred_channel: 'phone', address: '', details: '',
@@ -78,6 +79,8 @@ export default function QuoteForm() {
   const [state, setState] = useState('idle') // idle | sending | sent
   const [error, setError] = useState('')
   const [photos, setPhotos] = useState([])
+  const [removed, setRemoved] = useState(null) // { src, at } of the last photo taken off, for Undo
+  const undoTimer = useRef(0)
   const moved = useRef(false)
 
   const set = (k) => (e) => {
@@ -87,9 +90,23 @@ export default function QuoteForm() {
   const pick = (k) => (v) => {
     setA((s) => ({ ...s, [k]: v }))
     setError('')
+    setDir(1)
     setTimeout(() => setStep((n) => Math.min(n + 1, STEPS.length - 1)), 180)
   }
-  const back = () => { setError(''); setStep((n) => Math.max(0, n - 1)) }
+  const back = () => { setError(''); setDir(-1); setStep((n) => Math.max(0, n - 1)) }
+
+  function removePhoto(at) {
+    setRemoved({ src: photos[at], at })
+    setPhotos((p) => p.filter((_, j) => j !== at))
+    clearTimeout(undoTimer.current)
+    undoTimer.current = setTimeout(() => setRemoved(null), 6000)
+  }
+  function undoRemove() {
+    clearTimeout(undoTimer.current)
+    setPhotos((p) => [...p.slice(0, removed.at), removed.src, ...p.slice(removed.at)].slice(0, MAX_PHOTOS))
+    setRemoved(null)
+  }
+  useEffect(() => () => clearTimeout(undoTimer.current), [])
 
   // Move focus to the new question so keyboard and screen-reader users follow along,
   // and bring it back on screen if a shorter step left it above the viewport (phones).
@@ -118,6 +135,7 @@ export default function QuoteForm() {
     if (STEPS[step] === 'where') {
       if (a.postcode.trim().length < 5) return setError('Please enter your full postcode.')
       setError('')
+      setDir(1)
       return setStep((n) => n + 1)
     }
     submit()
@@ -177,7 +195,7 @@ export default function QuoteForm() {
         <span style={{ transform: `scaleX(${(step + 1) / STEPS.length})` }} />
       </div>
 
-      <div className="qz__step" key={id}>
+      <div className="qz__step" key={id} data-dir={dir}>
         {id === 'type' && (
           <>
             <h3 ref={head} tabIndex={-1}>What can we help you with?</h3>
@@ -301,11 +319,17 @@ export default function QuoteForm() {
                 {photos.length > 0 && (
                   <div className="quote__thumbs">
                     {photos.map((src, i) => (
-                      <button type="button" key={i} onClick={() => setPhotos((p) => p.filter((_, j) => j !== i))} aria-label={`Remove photo ${i + 1}`}>
+                      <button type="button" key={src} onClick={() => removePhoto(i)} aria-label={`Remove photo ${i + 1}`}>
                         <img src={src} alt="" />
                       </button>
                     ))}
                   </div>
+                )}
+                {removed && (
+                  <p className="quote__undo" role="status">
+                    Photo removed
+                    <button type="button" onClick={undoRemove}>Undo</button>
+                  </p>
                 )}
               </div>
             </details>

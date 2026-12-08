@@ -144,7 +144,8 @@ p:last-child { margin-bottom: 0; }
   border-radius: var(--radius);
   border: 1px solid transparent;
   cursor: pointer;
-  transition: background 0.3s var(--ease), color 0.3s var(--ease), border-color 0.3s var(--ease);
+  transition: background 0.3s var(--ease), color 0.3s var(--ease), border-color 0.3s var(--ease),
+    scale 0.25s var(--ease), translate 0.45s var(--ease);
 }
 .btn:hover .arrow { transform: translateX(4px); }
 .btn--brass { background: var(--brass); color: var(--ink); }
@@ -908,6 +909,13 @@ p:last-child { margin-bottom: 0; }
 }
 .filter:hover { color: var(--text); }
 .filter.is-active { color: var(--text); border-color: var(--brass-deep); }
+/* Once measured, one underline slides between the filters instead of jumping. */
+.filters { position: relative; }
+.filters.has-ink .filter.is-active { border-color: transparent; }
+.filters__ink {
+  position: absolute; left: 0; top: 0; height: 1px; background: var(--brass-deep); pointer-events: none;
+  transition: transform 0.45s var(--ease), width 0.45s var(--ease);
+}
 .filter__sep { color: var(--rule); padding-inline: 8px; }
 
 .grid { display: grid; gap: clamp(40px, 5vw, 64px) clamp(20px, 3vw, 36px); }
@@ -1140,11 +1148,15 @@ a.voices__src:hover { color: var(--brass-deep); }
   font-size: 1.08rem; font-weight: 600;
 }
 .faq__item summary::-webkit-details-marker { display: none; }
+.faq__item summary::before,
 .faq__item summary::after {
-  content: "+"; position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
-  font-size: 1.5rem; font-weight: 400; color: var(--brass-deep);
+  content: ""; position: absolute; right: 6px; top: 50%; width: 14px; height: 1.5px;
+  background: var(--brass-deep); transform: translateY(-50%);
+  transition: transform 0.35s var(--ease);
 }
-.faq__item[open] summary::after { content: "–"; }
+/* The plus morphs into a minus: its upright bar turns flat rather than swapping glyphs. */
+.faq__item summary::after { transform: translateY(-50%) rotate(90deg); }
+.faq__item[open] summary::after { transform: translateY(-50%) rotate(180deg); }
 .faq__item p { margin: 0 0 18px; max-width: 60ch; }
 
 /* Homepage "Why choose us" */
@@ -1161,3 +1173,55 @@ a.voices__src:hover { color: var(--brass-deep); }
 .lightbox__desc { flex-basis: 100%; margin: 4px 0 0; max-width: 70ch; font-size: 0.92rem; line-height: 1.6; color: var(--on-ink-2); }
 @media (max-width: 700px) { .lightbox__figure img { max-height: 48vh; } }
 
+
+/* Microinteractions ---------------------------------------------------------------- */
+.countup { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Press: buttons give a little under the finger, then spring back. */
+  .btn:active, .filter:active, .sector-toggle__btn:active, .qz__back:active,
+  .mobilebar__btn:active, .lightbox__btn:active, .quote__thumbs button:active { scale: 0.97; }
+  .filter, .sector-toggle__btn, .qz__back, .mobilebar__btn, .lightbox__btn, .quote__thumbs button {
+    transition-property: color, background, border-color, opacity, scale;
+    transition-duration: 0.2s;
+  }
+
+  /* Answers open and close smoothly (browsers without ::details-content just snap). */
+  .faq__item, .qz__more { interpolate-size: allow-keywords; }
+  .faq__item::details-content, .qz__more::details-content {
+    block-size: 0; overflow: clip;
+    transition: block-size 0.4s var(--ease), content-visibility 0.4s allow-discrete;
+  }
+  .faq__item[open]::details-content, .qz__more[open]::details-content { block-size: auto; }
+
+  /* Quote steps slide in from the side you're heading to. */
+  .qz__step[data-dir='1'] { animation: qz-fwd 0.4s var(--ease) backwards; }
+  .qz__step[data-dir='-1'] { animation: qz-back 0.4s var(--ease) backwards; }
+  .quote__thumbs button { animation: thumb-in 0.3s var(--ease) backwards; }
+}
+@keyframes qz-fwd { from { opacity: 0; transform: translateX(28px); } }
+@keyframes qz-back { from { opacity: 0; transform: translateX(-28px); } }
+@keyframes thumb-in { from { opacity: 0; scale: 0.85; } }
+
+/* Undo after removing a quote photo */
+.quote__undo {
+  display: inline-flex; align-items: center; gap: 14px; margin: 12px 0 0; padding: 8px 8px 8px 14px;
+  font-size: 0.82rem; color: var(--on-ink); background: rgba(243, 239, 233, 0.06);
+  border: 1px solid var(--rule-ink); border-radius: var(--radius);
+}
+.quote__undo button {
+  font: inherit; font-weight: 600; color: var(--brass); background: none; border: 0;
+  padding: 4px 8px; min-height: 32px; cursor: pointer;
+}
+.quote__undo button:hover { color: var(--on-ink); }
+
+/* Spotlight: the service rows light up softly under the mouse. */
+.svc__item { position: relative; isolation: isolate; }
+.svc__item::before {
+  content: ""; position: absolute; inset: 0 -16px; z-index: -1; pointer-events: none; opacity: 0;
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(201, 165, 126, 0.16), transparent 70%);
+  transition: opacity 0.3s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .svc__item:hover::before { opacity: 1; }
+}

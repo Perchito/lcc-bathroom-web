@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import { Globals } from '@react-spring/web'
 import './index.css'
 import App from './App.jsx'
+import { initMicro } from './micro.js'
 
 // Respect the OS "reduce motion" setting — springs jump straight to their end state.
 if (
@@ -12,6 +13,8 @@ if (
 ) {
   Globals.assign({ skipAnimation: true })
 }
+
+initMicro()
 
 const app = (
   <StrictMode>

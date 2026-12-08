@@ -4,6 +4,7 @@ import showerHoles from '../data/shower-holes.json'
 import { Link } from 'react-router-dom'
 import { company, stats, services, process, reviews, gallery, whyUs } from '../data/site.js'
 import { photo, blurStyle } from '../img.js'
+import CountUp from '../components/CountUp.jsx'
 import Stars from '../components/Stars.jsx'
 import Arrow from '../components/Arrow.jsx'
 import Accreditations from '../components/Accreditations.jsx'
@@ -66,7 +67,7 @@ function Hero() {
             {company.heroSupport}
           </p>
           <div className="hero__actions" data-in>
-            <a href="#quote" className="btn btn--brass">
+            <a href="#quote" className="btn btn--brass" data-magnetic>
               Request a free quote <Arrow />
             </a>
             <Link to="/gallery" className="btn btn--ghost">
@@ -92,7 +93,7 @@ function Hero() {
         <ul className="hero__stats">
           {stats.map((s) => (
             <li key={s.label} data-stat>
-              <strong>{s.value}</strong>
+              <strong><CountUp value={s.value} /></strong>
               <span>{s.label}</span>
             </li>
           ))}
@@ -124,7 +125,7 @@ function ServicesBlock() {
 
         <ol className="svc__list">
           {services.map((s, i) => (
-            <li key={s.title} className="svc__item" data-up>
+            <li key={s.title} className="svc__item" data-up data-spotlight>
               <span className="svc__num">{String(i + 1).padStart(2, '0')}</span>
               <h3>{s.title}</h3>
               <p>{s.description}</p>
