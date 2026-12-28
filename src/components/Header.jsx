@@ -57,7 +57,7 @@ export default function Header() {
             {company.phone}
           </a>
           <a href="#quote" className="btn btn--outline header__cta" onClick={close} data-magnetic>
-            Free quote
+            Get a quote
           </a>
         </nav>
 

@@ -172,7 +172,7 @@ export default function QuoteForm() {
       <div className="quote qz quote--done" role="status" ref={box}>
         <p className="qz__kicker">Request sent</p>
         <h3 ref={head} tabIndex={-1}>Thank you{a.name ? `, ${a.name.trim().split(' ')[0]}` : ''}. We have your request.</h3>
-        <p>We&rsquo;ll be in touch within one working day to talk it through and arrange a free visit.</p>
+        <p>We&rsquo;ll be in touch within one working day to talk it through and arrange a visit.</p>
       </div>
     )
   }
@@ -184,7 +184,7 @@ export default function QuoteForm() {
   return (
     <form className="quote qz" onSubmit={next} noValidate ref={box}>
       <div className="qz__top">
-        <p className="qz__kicker">Free quote · step {step + 1} of {STEPS.length}</p>
+        <p className="qz__kicker">Your quote · step {step + 1} of {STEPS.length}</p>
         {step > 0 && (
           <button type="button" className="qz__back" onClick={back}>
             &larr; Back

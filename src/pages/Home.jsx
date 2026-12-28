@@ -68,7 +68,7 @@ function Hero() {
           </p>
           <div className="hero__actions" data-in>
             <a href="#quote" className="btn btn--brass" data-magnetic>
-              Request a free quote <Arrow />
+              Request a quote <Arrow />
             </a>
             <Link to="/gallery" className="btn btn--ghost">
               View our work

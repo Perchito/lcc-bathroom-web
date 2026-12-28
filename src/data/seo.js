@@ -15,7 +15,7 @@ export const pages = {
   '/': {
     title: 'Bathroom Fitters in London | LCC Bathrooms & Services',
     description:
-      'Full bathroom renovations, shower rooms and wet rooms across London, including Barnes, Richmond and Tooting. 30+ years in the trade, rated 5.0 on Google. Free home visit and quote.',
+      'Full bathroom renovations, shower rooms and wet rooms across London, including Barnes, Richmond and Tooting. 30+ years in the trade, rated 5.0 on Google. Home visit and written quote.',
     image: '/og/home.jpg',
   },
   '/services': {

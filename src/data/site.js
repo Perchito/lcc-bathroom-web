@@ -61,7 +61,7 @@ export const areas = ['Barnes', 'Richmond', 'Tooting']
 export const faq = [
   {
     q: 'How much does a new bathroom cost?',
-    a: 'It depends on the size of the room, the work involved and the materials you choose, so we don’t list fixed prices. After a free home visit we send a clear written quote.',
+    a: 'It depends on the size of the room, the work involved and the materials you choose, so we don’t list fixed prices. After a home visit we send a clear written quote.',
   },
   {
     q: 'How long does a bathroom renovation take?',
